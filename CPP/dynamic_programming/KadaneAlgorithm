@@ -1,0 +1,214 @@
+/*
+ * Algorithm: Kadane's Algorithm (Maximum Subarray Sum)
+ * Category: Dynamic Programming / Arrays
+ * Difficulty: Medium
+ * 
+ * Problem Statement:
+ * Given an array of integers (positive and negative), find the contiguous subarray
+ * with the maximum sum. This algorithm efficiently solves the maximum subarray problem.
+ * 
+ * Example 1:
+ * Input: arr[] = {-2, -3, 4, -1, -2, 1, 5, -3}
+ * Output: 7
+ * Explanation: Subarray {4, -1, -2, 1, 5} has maximum sum = 7
+ * 
+ * Example 2:
+ * Input: arr[] = {-2, 1, -3, 4, -1, 2, 1, -5, 4}
+ * Output: 6
+ * Explanation: Subarray {4, -1, 2, 1} has maximum sum = 6
+ * 
+ * Example 3:
+ * Input: arr[] = {-1, -2, -3, -4}
+ * Output: -1
+ * Explanation: Maximum sum is -1 (least negative number)
+ * 
+ * Time Complexity: O(n) - Single pass through array
+ * Space Complexity: O(1) - Only using constant extra space
+ * 
+ * Algorithm Approach:
+ * 1. Keep track of current subarray sum (current_max)
+ * 2. Keep track of maximum sum seen so far (global_max)
+ * 3. At each element, decide: add to current sum OR start new subarray
+ * 4. Update global maximum if current sum is larger
+ * 
+ * Key Insight: At each position, we choose the maximum between:
+ * - Extending the current subarray (current_max + arr[i])
+ * - Starting a new subarray from current element (arr[i])
+ */
+
+#include <iostream>
+#include <vector>
+#include <climits>
+#include <algorithm>
+using namespace std;
+
+class KadaneAlgorithm {
+public:
+    // Basic Kadane's Algorithm - Returns maximum sum
+    int maxSubarraySum(vector<int>& arr) {
+        int n = arr.size();
+        
+        // Handle empty array
+        if (n == 0) return 0;
+        
+        // Initialize with first element
+        int current_max = arr[0];
+        int global_max = arr[0];
+        
+        // Traverse array from second element
+        for (int i = 1; i < n; i++) {
+            // Either extend existing subarray or start new one
+            current_max = max(arr[i], current_max + arr[i]);
+            
+            // Update global maximum if needed
+            global_max = max(global_max, current_max);
+        }
+        
+        return global_max;
+    }
+    
+    // Enhanced version - Returns sum along with start and end indices
+    struct SubarrayInfo {
+        int max_sum;
+        int start_index;
+        int end_index;
+    };
+    
+    SubarrayInfo maxSubarraySumWithIndices(vector<int>& arr) {
+        int n = arr.size();
+        SubarrayInfo result = {INT_MIN, 0, 0};
+        
+        if (n == 0) return result;
+        
+        int current_max = arr[0];
+        int global_max = arr[0];
+        int start = 0;
+        int temp_start = 0;
+        int end = 0;
+        
+        for (int i = 1; i < n; i++) {
+            // If starting fresh subarray
+            if (arr[i] > current_max + arr[i]) {
+                current_max = arr[i];
+                temp_start = i;
+            } else {
+                current_max = current_max + arr[i];
+            }
+            
+            // Update global maximum and indices
+            if (current_max > global_max) {
+                global_max = current_max;
+                start = temp_start;
+                end = i;
+            }
+        }
+        
+        result.max_sum = global_max;
+        result.start_index = start;
+        result.end_index = end;
+        return result;
+    }
+    
+    // Print the actual subarray
+    void printMaxSubarray(vector<int>& arr) {
+        SubarrayInfo info = maxSubarraySumWithIndices(arr);
+        
+        cout << "Maximum Sum: " << info.max_sum << endl;
+        cout << "Subarray: [";
+        for (int i = info.start_index; i <= info.end_index; i++) {
+            cout << arr[i];
+            if (i < info.end_index) cout << ", ";
+        }
+        cout << "]" << endl;
+        cout << "Indices: [" << info.start_index << ", " << info.end_index << "]" << endl;
+    }
+};
+
+// Helper function to print array
+void printArray(vector<int>& arr) {
+    cout << "[";
+    for (int i = 0; i < arr.size(); i++) {
+        cout << arr[i];
+        if (i < arr.size() - 1) cout << ", ";
+    }
+    cout << "]" << endl;
+}
+
+// Driver code with multiple test cases
+int main() {
+    KadaneAlgorithm kadane;
+    
+    cout << "========== Kadane's Algorithm Demo ==========\n\n";
+    
+    // Test Case 1: Mixed positive and negative
+    cout << "Test Case 1: Mixed positive and negative numbers" << endl;
+    vector<int> arr1 = {-2, -3, 4, -1, -2, 1, 5, -3};
+    cout << "Input Array: ";
+    printArray(arr1);
+    kadane.printMaxSubarray(arr1);
+    cout << "\n";
+    
+    // Test Case 2: Another mixed case
+    cout << "Test Case 2: Another mixed case" << endl;
+    vector<int> arr2 = {-2, 1, -3, 4, -1, 2, 1, -5, 4};
+    cout << "Input Array: ";
+    printArray(arr2);
+    kadane.printMaxSubarray(arr2);
+    cout << "\n";
+    
+    // Test Case 3: All negative numbers
+    cout << "Test Case 3: All negative numbers" << endl;
+    vector<int> arr3 = {-5, -2, -8, -1, -4};
+    cout << "Input Array: ";
+    printArray(arr3);
+    kadane.printMaxSubarray(arr3);
+    cout << "\n";
+    
+    // Test Case 4: All positive numbers
+    cout << "Test Case 4: All positive numbers" << endl;
+    vector<int> arr4 = {1, 2, 3, 4, 5};
+    cout << "Input Array: ";
+    printArray(arr4);
+    kadane.printMaxSubarray(arr4);
+    cout << "\n";
+    
+    // Test Case 5: Single element
+    cout << "Test Case 5: Single element" << endl;
+    vector<int> arr5 = {7};
+    cout << "Input Array: ";
+    printArray(arr5);
+    kadane.printMaxSubarray(arr5);
+    cout << "\n";
+    
+    // Test Case 6: Large numbers with edge cases
+    cout << "Test Case 6: Edge case with zeros" << endl;
+    vector<int> arr6 = {0, -1, 0, 2, 0, -3, 5};
+    cout << "Input Array: ";
+    printArray(arr6);
+    kadane.printMaxSubarray(arr6);
+    
+    return 0;
+}
+
+/*
+ * Output Explanation:
+ * ==================
+ * The algorithm efficiently finds the maximum sum in O(n) time.
+ * 
+ * Key Points:
+ * - Works with negative numbers (returns least negative if all are negative)
+ * - Handles edge cases like single element, all positive, all negative
+ * - Can be extended to return actual subarray, not just sum
+ * - Space efficient - only uses O(1) extra space
+ * 
+ * Applications:
+ * - Stock market: Maximum profit in buying/selling stocks
+ * - Image processing: Finding brightest region in an image
+ * - Genomics: Finding biologically significant sequences
+ * - Load balancing: Optimal server utilization periods
+ * 
+ * Variations:
+ * - Maximum circular subarray sum
+ * - Maximum product subarray
+ * - Maximum sum with at most one deletion allowed
+ */
